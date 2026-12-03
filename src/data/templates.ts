@@ -1109,7 +1109,7 @@ export const TEMPLATES: Plan[] = [
   // and heavy back are on different days; only accessories are paired.
   {
     id: 'tpl-ulr-knee-p2',
-    revision: 3,
+    revision: 4,
     name: 'Knee-Resilient Upper/Lower + Run — Phase 2',
     description:
       'Five days a week on fixed weekdays: Mon Lower A · Tue Upper A · Wed off · Thu Lower B · Fri (AM) Upper B · Sat Run · Sun off. Legs are 72 hours apart; the run sits 48 hours after Lower B and 48 hours before Monday’s legs.\n\nPHASE 2 (knee): the isometric holds are short primers before the main work, and the leg lifts move to slow heavy loading — 3 s up, 3 s down where marked. Progress depth first, then tempo, then load, one change at a time. Add load only at the top of the rep range with 2 reps in reserve and pain ≤3/10. Surgical (right) side first on every per-leg lift; the good side matches its reps. Thursday’s leg curl ends with one set on the right (graft) leg only.\n\nUPPER DAYS: Tuesday is chest, Friday is back; shoulders and arms on both. Heavy lifts are straight sets; only accessories are paired (↔ means back to back, rest after the pair). Upper-body rep targets follow the weekly rep wave: base → heavier (presses never below 8 reps) → pump, repeating, with the last week of the block the deload.\n\nRUN (Saturday): easy pace you can talk at, walk breaks fine. Log minutes in the reps box and miles in the weight box. Start around 30–35 minutes and add about 5 minutes every 1–2 weeks, only when the next morning’s check-in is at your normal with no swelling — aiming for about 60 minutes before a half-marathon plan.\n\nTHE PAIN RULE: ≤3/10 during, back to baseline by the next morning. Swelling means back off. A yellow check-in → Step back; red → skip knee work that day.\n\nPHASE 3 (hops, skipping, more running) WHEN: surgical-side single-leg calf raise 25+ bodyweight reps, step-downs at full depth with a dumbbell at ≤2/10, and 4 weeks with no swelling.\n\nNot medical advice. Running volume is your surgeon’s call, not this program’s.',
@@ -1167,7 +1167,8 @@ export const TEMPLATES: Plan[] = [
         perLeg(hold('single-leg-bridge-hold', 2, [20, 45], { rest: 30, role: 'Kneehab — graft-side hamstring, long length' })),
         withWarmup(comp('chest-supported-row', 2, [6, 10], { rir: [2, 1], rest: 150, role: 'Smith row — bench at 4, wide grip, bar to the belly button' }), [8, 10]),
         withWarmup(comp('lat-pulldown', 2, [8, 12], { rir: [2, 1], rest: 120, role: 'Wide grip' }), [10, 12]),
-        comp('single-arm-db-row', 2, [8, 12], { rir: [2, 1], rest: 60, role: 'Per arm — 45° bench, full stretch, row to the hip' }),
+        ss('ub-lats', comp('single-arm-db-row', 2, [8, 12], { rir: [2, 1], rest: 30, role: 'Per arm — 45° bench, full stretch, row to the hip' })),
+        ss('ub-lats', iso('straight-arm-pulldown', 2, [12, 20], { tempo: STRETCH_TEMPO, rest: 60, role: 'Lats — arms straight, stand far enough out' })),
         ss('ub-delts', iso('cable-lateral-raise', 4, [12, 20], { rest: 30, role: 'Single arm — side delts' })),
         ss('ub-delts', iso('face-pull', 3, [12, 20], { rest: 60, role: 'Rear delts — low cable' })),
         ss('ub-arms', iso('triceps-pushdown', 3, [10, 15], { rest: 30, role: 'Seated on the incline bench, bar' })),
