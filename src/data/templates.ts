@@ -1109,7 +1109,7 @@ export const TEMPLATES: Plan[] = [
   // and heavy back are on different days; only accessories are paired.
   {
     id: 'tpl-ulr-knee-p2',
-    revision: 5,
+    revision: 6,
     name: 'Knee-Resilient Upper/Lower + Run — Phase 2',
     description:
       'Five days a week on fixed weekdays: Mon Lower A · Tue Upper A (push) · Wed off · Thu Lower B · Fri (AM) Upper B (pull) · Sat Run · Sun off. Legs are 72 hours apart; the run sits 48 hours after Lower B and 48 hours before Monday’s legs.\n\nPHASE 2 (knee): the isometric holds are short primers before the main work, and the leg lifts move to slow heavy loading — 3 s up, 3 s down where marked. Progress depth first, then tempo, then load, one change at a time. Add load only at the top of the rep range with 2 reps in reserve and pain ≤3/10. Surgical (right) side first on every per-leg lift; the good side matches its reps. Thursday’s leg curl ends with one set on the right (graft) leg only.\n\nUPPER DAYS: Tuesday is push (chest, shoulders, triceps), Friday is pull (back, rear delts, biceps). Heavy lifts are straight sets; only accessories are paired (↔ means back to back, rest after the pair). Upper-body rep targets follow the weekly rep wave: base → heavier (presses never below 8 reps) → pump, repeating, with the last week of the block the deload.\n\nRUN (Saturday): easy pace you can talk at, walk breaks fine. Log minutes in the reps box and miles in the weight box. Start around 30–35 minutes and add about 5 minutes every 1–2 weeks, only when the next morning’s check-in is at your normal with no swelling — aiming for about 60 minutes before a half-marathon plan.\n\nTHE PAIN RULE: ≤3/10 during, back to baseline by the next morning. Swelling means back off. A yellow check-in → Step back; red → skip knee work that day.\n\nPHASE 3 (hops, skipping, more running) WHEN: surgical-side single-leg calf raise 25+ bodyweight reps, step-downs at full depth with a dumbbell at ≤2/10, and 4 weeks with no swelling.\n\nNot medical advice. Running volume is your surgeon’s call, not this program’s.',
@@ -1138,10 +1138,11 @@ export const TEMPLATES: Plan[] = [
         withWarmup(comp('bench-press', 2, [10, 15], { rir: [2, 1], rest: 150, role: 'Chest press — straight sets' }), [8, 10]),
         withWarmup(comp('machine-chest-press', 2, [8, 12], { rir: [2, 1], rest: 150, role: 'Incline setting, seat at 2, don’t lock out' }), [10, 12]),
         withWarmup(comp('smith-seated-press', 2, [8, 12], { rir: [2, 1], rest: 150, role: 'End the set when one side starts to lag' }), [8, 10]),
-        // Side delts and triceps don't compete, so they share the rest.
-        ss('ua-mix', iso('behind-body-cable-lateral', 3, [12, 20], { rest: 30, role: 'Side delts' })),
-        ss('ua-mix', iso('triceps-pushdown', 3, [10, 15], { rest: 60, role: 'Seated on the incline bench, bar' })),
-        iso('skullcrusher', 3, [8, 12], { tempo: STRETCH_TEMPO, rest: 60, role: 'Triceps long head' }),
+        iso('behind-body-cable-lateral', 3, [12, 20], { rest: 60, role: 'Side delts' }),
+        // Same-muscle pair by request: the pushdown will move a little less
+        // weight after the overhead extension, which is expected.
+        ss('ua-tris', iso('overhead-triceps-ext', 3, [10, 15], { tempo: STRETCH_TEMPO, rest: 15, role: 'Triceps long head — cable at belly height, on the bench' })),
+        ss('ua-tris', iso('triceps-pushdown', 3, [10, 15], { rest: 75, role: 'Seated on the incline bench, bar' })),
         iso('machine-crunch', 2, [10, 15], { rest: 60, role: 'Abs — add reps or load past 50×12' }),
       ]),
       day('Lower B — Two-leg & posterior', [
