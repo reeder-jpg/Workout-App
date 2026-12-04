@@ -7,6 +7,8 @@ import { progressionAdvice } from '../lib/progression'
 import { isExerciseDone, sinkDone } from '../lib/displayOrder'
 import type { KneeTone } from '../lib/knee'
 import type { Exercise, LoggedExercise, LoggedSet, Session, SideSet } from '../types'
+import { EXERCISE_BY_ID } from '../data/exercises'
+import { useHoldTimer } from '../lib/holdTimer'
 
 /** Everything a card needs to log one exercise. Shared by plain and superset cards. */
 export interface ExerciseHandlers {
@@ -242,6 +244,29 @@ export function SetRow({
   const hold = st.target?.isHold
   const gg = noRir ? {} : goodGhostFor(last, si, g)
   const n = si + 1
+  // Timed sets get a one-tap timer: holds in seconds, the logged walk in minutes.
+  const startTimer = useHoldTimer((s) => s.start)
+  const timedUnit: 'sec' | 'min' | null = hold ? 'sec' : st.target?.label === 'Min' ? 'min' : null
+  const name = EXERCISE_BY_ID[ex.exerciseId]?.name ?? 'Timer'
+  const timerFor = (side: string, save: (v: number) => void) =>
+    timedUnit && (
+      <button
+        type="button"
+        className="set-timer"
+        aria-label={`Start timer for set ${n}${side ? ` ${side}` : ''}`}
+        onClick={() =>
+          startTimer({
+            label: `${name} · set ${n}${side ? ` · ${side}` : ''}`,
+            min: st.target?.repMin ?? 0,
+            max: st.target?.repMax ?? 0,
+            unit: timedUnit,
+            onSave: save,
+          })
+        }
+      >
+        <Icon name="timer" size={15} />
+      </button>
+    )
   return (
     <div className={ex.perLeg ? 'setpair' : undefined}>
       <div className={`setgrid setrow${st.done ? ' set-row-done' : ''}${noRir ? ' setgrid-norir' : ''}`}>
@@ -260,15 +285,18 @@ export function SetRow({
           placeholder={g.weight ? String(g.weight) : '—'}
           onChange={(e) => onUpdateSet(si, { weight: Math.max(0, parseFloat(e.target.value) || 0) })}
         />
-        <input
-          type="number"
-          inputMode="numeric"
-          min="0"
-          aria-label={`Set ${n} ${hold ? 'seconds held' : 'reps'}`}
-          value={st.reps || ''}
-          placeholder={g.reps ? String(g.reps) : '—'}
-          onChange={(e) => onUpdateSet(si, { reps: Math.max(0, parseInt(e.target.value) || 0) })}
-        />
+        <div className={timedUnit ? 'reps-cell has-timer' : 'reps-cell'}>
+          <input
+            type="number"
+            inputMode="numeric"
+            min="0"
+            aria-label={`Set ${n} ${hold ? 'seconds held' : 'reps'}`}
+            value={st.reps || ''}
+            placeholder={g.reps ? String(g.reps) : '—'}
+            onChange={(e) => onUpdateSet(si, { reps: Math.max(0, parseInt(e.target.value) || 0) })}
+          />
+          {timerFor(ex.perLeg ? 'surgical side' : '', (v) => onUpdateSet(si, { reps: v }))}
+        </div>
         {!noRir && (
           <RirStepper
             label={`Set ${n} reps in reserve`}
@@ -303,15 +331,18 @@ export function SetRow({
             placeholder={gg.weight ? String(gg.weight) : '—'}
             onChange={(e) => onUpdateGood(si, { weight: Math.max(0, parseFloat(e.target.value) || 0) })}
           />
-          <input
-            type="number"
-            inputMode="numeric"
-            min="0"
-            aria-label={`Set ${n} good leg ${hold ? 'seconds held' : 'reps'}`}
-            value={st.good?.reps || ''}
-            placeholder={gg.reps ? String(gg.reps) : '—'}
-            onChange={(e) => onUpdateGood(si, { reps: Math.max(0, parseInt(e.target.value) || 0) })}
-          />
+          <div className={timedUnit ? 'reps-cell has-timer' : 'reps-cell'}>
+            <input
+              type="number"
+              inputMode="numeric"
+              min="0"
+              aria-label={`Set ${n} good leg ${hold ? 'seconds held' : 'reps'}`}
+              value={st.good?.reps || ''}
+              placeholder={gg.reps ? String(gg.reps) : '—'}
+              onChange={(e) => onUpdateGood(si, { reps: Math.max(0, parseInt(e.target.value) || 0) })}
+            />
+            {timerFor('good leg', (v) => onUpdateGood(si, { reps: v }))}
+          </div>
           {!noRir && <div className="side-caption">good leg</div>}
           <div />
         </div>

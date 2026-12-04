@@ -7,6 +7,7 @@ import { WAVE_LABEL, WAVE_SUMMARY } from '../lib/repWave'
 import { splitSessionName } from '../lib/format'
 import { ExercisePicker } from '../components/ExercisePicker'
 import { RestTimer } from '../components/RestTimer'
+import { HoldTimer } from '../components/HoldTimer'
 import { Sheet } from '../components/Sheet'
 import { EmptyState } from '../components/EmptyState'
 import { PageHeader } from '../components/PageHeader'
@@ -260,6 +261,8 @@ export function Session() {
       <button className="btn btn-danger btn-block" onClick={() => setConfirmFinish(true)}>
         Finish or discard workout
       </button>
+
+      <HoldTimer />
 
       {restEndsAt && (
         <RestTimer

@@ -910,3 +910,99 @@ select:focus {
   font-weight: 600;
   color: var(--ink-tertiary);
 }
+
+/* ---------------------------------------------------------------- hold timer */
+.reps-cell {
+  position: relative;
+  min-width: 0;
+}
+.reps-cell input {
+  width: 100%;
+}
+.reps-cell.has-timer input {
+  padding-right: 30px;
+}
+.set-timer {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-ink);
+  background: var(--accent-subtle);
+}
+.set-timer:active {
+  transform: translateY(-50%) scale(0.9);
+}
+.hold-timer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--space-2));
+  z-index: 70;
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+}
+.hold-timer-inner {
+  border-radius: var(--radius-2xl);
+  padding: var(--space-4) var(--space-5) var(--space-4);
+  background-color: var(--tabbar-bg);
+  background-image: var(--glass-shine);
+  -webkit-backdrop-filter: var(--glass-blur-strong);
+  backdrop-filter: var(--glass-blur-strong);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--elev-3);
+  text-align: center;
+}
+.hold-timer-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+.hold-timer-time {
+  font-family: var(--font-display);
+  font-size: 64px;
+  line-height: 72px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-primary);
+}
+.hold-timer-time.in-range {
+  color: var(--success);
+}
+.hold-timer-sub {
+  font-size: 14px;
+  color: var(--ink-secondary);
+}
+.hold-timer-track {
+  position: relative;
+  height: 6px;
+  margin: var(--space-3) 0 var(--space-4);
+  border-radius: var(--radius-full);
+  background: rgba(120, 130, 150, 0.18);
+  overflow: hidden;
+}
+.hold-timer-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 200ms linear;
+}
+.hold-timer-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--ink-tertiary);
+}
+.hold-timer-actions {
+  display: flex;
+  gap: var(--space-2);
+}
