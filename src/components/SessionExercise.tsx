@@ -85,8 +85,9 @@ export function ExerciseHead({
   onGuide,
   onSwap,
   onRemove,
+  onUpdateSet,
 }: ExerciseView &
-  Pick<ExerciseHandlers, 'onToggleNotes' | 'onTogglePerLeg' | 'onGuide' | 'onSwap' | 'onRemove'> & {
+  Pick<ExerciseHandlers, 'onToggleNotes' | 'onTogglePerLeg' | 'onGuide' | 'onSwap' | 'onRemove' | 'onUpdateSet'> & {
     /** Superset member tag, e.g. "B1". */
     tag?: string
   }) {
@@ -94,6 +95,25 @@ export function ExerciseHead({
   const hasNote = !!(note ?? '').trim()
   // Prior sessions only — advice about today shouldn't read today's own sets.
   const advice = progressionAdvice(meta, sessions, unit, { deload, kneeTone })
+  const startTimer = useHoldTimer((s) => s.start)
+
+  // Exercise-level timer. On a timed exercise it saves into the next set not
+  // yet ticked; on anything else it's a plain stopwatch that writes nothing,
+  // so seconds never land in a reps box.
+  function openTimer() {
+    const next = ex.sets.findIndex((st) => !st.done)
+    const st = next >= 0 ? ex.sets[next] : undefined
+    const unit: 'sec' | 'min' | null = st?.target?.isHold ? 'sec' : st?.target?.label === 'Min' ? 'min' : null
+    const n = next + 1
+    startTimer({
+      label: meta?.name ?? 'Timer',
+      min: unit ? (st?.target?.repMin ?? 0) : 0,
+      max: unit ? (st?.target?.repMax ?? 0) : 0,
+      unit: unit ?? 'sec',
+      onSave: unit ? (v) => onUpdateSet(next, { reps: v }) : undefined,
+      saveTo: unit ? `to set ${n}` : undefined,
+    })
+  }
 
   return (
     <>
@@ -152,7 +172,7 @@ export function ExerciseHead({
 
       <div className="ex-actions">
         <button className="btn btn-sm btn-ghost" onClick={onGuide}>
-          <Icon name="info" size={15} /> How to
+          <Icon name="info" size={15} /> Info
         </button>
         <button className="btn btn-sm btn-ghost" onClick={onToggleNotes}>
           <Icon name="note" size={15} /> Notes
@@ -160,6 +180,9 @@ export function ExerciseHead({
         </button>
         <button className="btn btn-sm btn-ghost" onClick={onSwap}>
           <Icon name="swap" size={15} /> Swap
+        </button>
+        <button className="btn btn-sm btn-ghost" onClick={openTimer}>
+          <Icon name="timer" size={15} /> Timer
         </button>
         <button
           className={`btn btn-sm btn-ghost${ex.perLeg ? ' is-on' : ''}`}

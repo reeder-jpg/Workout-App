@@ -13,7 +13,14 @@ export interface HoldTimerRequest {
   min: number
   max: number
   unit: 'sec' | 'min'
-  onSave: (value: number) => void
+  /**
+   * Where the time goes when it stops. Left out for a plain stopwatch (the
+   * exercise-level Timer button on a lift that doesn't log time): it just
+   * stops and shows the time, and nothing is written.
+   */
+  onSave?: (value: number) => void
+  /** Text after "Stop & save", e.g. "to set 2". */
+  saveTo?: string
 }
 
 interface HoldTimerState {

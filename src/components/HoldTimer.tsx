@@ -18,6 +18,7 @@ export function HoldTimer() {
   const close = useHoldTimer((s) => s.close)
   const [startedAt, setStartedAt] = useState(() => Date.now())
   const [now, setNow] = useState(() => Date.now())
+  const [stoppedAt, setStoppedAt] = useState<number | null>(null)
   const audio = useRef<AudioContext | null>(null)
   const fired = useRef<Set<string>>(new Set())
 
@@ -26,6 +27,7 @@ export function HoldTimer() {
     if (!active) return
     setStartedAt(Date.now())
     setNow(Date.now())
+    setStoppedAt(null)
     fired.current = new Set()
     try {
       const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
@@ -37,14 +39,16 @@ export function HoldTimer() {
   }, [active])
 
   useEffect(() => {
-    if (!active) return
+    if (!active || stoppedAt) return
     const t = setInterval(() => setNow(Date.now()), 200)
     return () => clearInterval(t)
-  }, [active])
+  }, [active, stoppedAt])
 
-  const raw = (now - startedAt) / 1000
-  const counting = raw >= COUNTDOWN
-  const elapsedSec = Math.max(0, Math.floor(raw - COUNTDOWN))
+  // A plain stopwatch starts straight away; a timed set gets the get-set count.
+  const lead = active?.onSave ? COUNTDOWN : 0
+  const raw = ((stoppedAt ?? now) - startedAt) / 1000
+  const counting = raw >= lead
+  const elapsedSec = Math.max(0, Math.floor(raw - lead))
   const scale = active?.unit === 'min' ? 60 : 1
   const minSec = (active?.min ?? 0) * scale
   const maxSec = (active?.max ?? 0) * scale
@@ -70,18 +74,18 @@ export function HoldTimer() {
 
   // Countdown ticks, then a beep at the bottom and two at the top of the range.
   useEffect(() => {
-    if (!active) return
+    if (!active || stoppedAt) return
     const once = (key: string, fn: () => void) => {
       if (fired.current.has(key)) return
       fired.current.add(key)
       fn()
     }
     if (!counting) {
-      const left = COUNTDOWN - Math.floor(raw)
+      const left = lead - Math.floor(raw)
       once(`cd${left}`, () => beep(1, 660))
       return
     }
-    once('go', () => beep(1, 990))
+    if (lead) once('go', () => beep(1, 990))
     if (minSec > 0 && elapsedSec >= minSec) once('min', () => beep(1))
     if (maxSec > 0 && maxSec !== minSec && elapsedSec >= maxSec) once('max', () => beep(2))
   })
@@ -94,18 +98,22 @@ export function HoldTimer() {
   const pct = maxSec > 0 ? Math.min(1, elapsedSec / maxSec) : 0
   const inRange = minSec > 0 && elapsedSec >= minSec
   const target =
-    active.unit === 'min'
-      ? `Target ${active.min}–${active.max} min`
-      : active.min === active.max
-        ? `Target ${active.min} s`
-        : `Target ${active.min}–${active.max} s`
+    maxSec === 0
+      ? stoppedAt
+        ? 'Stopped'
+        : 'Stopwatch'
+      : active.unit === 'min'
+        ? `Target ${active.min}–${active.max} min`
+        : active.min === active.max
+          ? `Target ${active.min} s`
+          : `Target ${active.min}–${active.max} s`
 
   return (
     <div className="hold-timer" role="dialog" aria-label={`Timer: ${active.label}`}>
       <div className="hold-timer-inner">
         <div className="hold-timer-label truncate">{active.label}</div>
         <div className={`hold-timer-time${inRange ? ' in-range' : ''}`} aria-live="polite">
-          {counting ? `${mm}:${ss}` : COUNTDOWN - Math.floor(raw)}
+          {counting ? `${mm}:${ss}` : lead - Math.floor(raw)}
         </div>
         <div className="hold-timer-sub">{counting ? target : 'Get set…'}</div>
         <div className="hold-timer-track" aria-hidden="true">
@@ -118,16 +126,27 @@ export function HoldTimer() {
           <button className="btn btn-ghost" onClick={close}>
             Cancel
           </button>
-          <button
-            className="btn btn-primary grow"
-            disabled={!counting}
-            onClick={() => {
-              active.onSave(value)
-              close()
-            }}
-          >
-            <Icon name="check" size={16} /> Stop & save {active.unit === 'min' ? `${value} min` : `${value} s`}
-          </button>
+          {active.onSave ? (
+            <button
+              className="btn btn-primary grow"
+              disabled={!counting}
+              onClick={() => {
+                active.onSave?.(value)
+                close()
+              }}
+            >
+              <Icon name="check" size={16} /> Save {active.unit === 'min' ? `${value} min` : `${value} s`}
+              {active.saveTo ? ` ${active.saveTo}` : ''}
+            </button>
+          ) : stoppedAt ? (
+            <button className="btn btn-primary grow" onClick={close}>
+              Done
+            </button>
+          ) : (
+            <button className="btn btn-primary grow" onClick={() => setStoppedAt(Date.now())}>
+              Stop
+            </button>
+          )}
         </div>
       </div>
     </div>
