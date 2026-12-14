@@ -320,7 +320,19 @@ export function buildReviewReport(opts: ReviewOptions): string {
     out.push('')
     out.push(`### ${nameOf(id)}`)
 
-    if (noE1rm) {
+    const isRun = !!metaOf(id)?.tags?.includes('Run')
+    // A set's weight box holds miles and its reps box minutes.
+    const runStr = (sets: LoggedSet[]) =>
+      sets.map((st) => `${st.reps} min${st.weight ? ` · ${num(st.weight)} mi` : ''}`).join(', ')
+    if (isRun) {
+      const mins = exp.map((e) => e.sets.reduce((t, st) => t + st.reps, 0))
+      const miles = exp.map((e) => e.sets.reduce((t, st) => t + st.weight, 0))
+      out.push(
+        `  ${exp.length} run${exp.length === 1 ? '' : 's'} · last ${ymd(l.date)} · longest ${Math.max(
+          ...mins,
+        )} min · farthest ${num(Math.max(...miles))} mi`,
+      )
+    } else if (noE1rm) {
       const label = timed ? 'timed hold' : 'not load-progressed'
       out.push(
         `  ${exp.length} session${exp.length === 1 ? '' : 's'} · last ${ymd(
@@ -363,7 +375,7 @@ export function buildReviewReport(opts: ReviewOptions): string {
 
     // The last three sessions in full — the detail progression decisions need.
     for (const e of exp.slice(-3)) {
-      out.push(`  ${ymd(e.date)}: ${e.sets.map(setStr).join(', ')}${e.deload ? '  [deload]' : e.wave && e.wave !== 'base' ? `  [${e.wave === 'heavy' ? 'heavier' : 'pump'} week]` : ''}`)
+      out.push(`  ${ymd(e.date)}: ${isRun ? runStr(e.sets) : e.sets.map(setStr).join(', ')}${e.deload ? '  [deload]' : e.wave && e.wave !== 'base' ? `  [${e.wave === 'heavy' ? 'heavier' : 'pump'} week]` : ''}`)
       if (e.note) out.push(`    session note: ${oneLine(e.note)}`)
     }
     const standing = notes[id]?.trim()

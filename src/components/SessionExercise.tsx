@@ -91,7 +91,7 @@ export function ExerciseHead({
     /** Superset member tag, e.g. "B1". */
     tag?: string
   }) {
-  const scheme = describeScheme(ex.sets, !!meta?.tags?.includes('Test'))
+  const scheme = describeScheme(ex.sets, !!meta?.tags?.includes('Test') || !!meta?.tags?.includes('Run'))
   const hasNote = !!(note ?? '').trim()
   // Prior sessions only — advice about today shouldn't read today's own sets.
   const advice = progressionAdvice(meta, sessions, unit, { deload, kneeTone })
@@ -213,17 +213,20 @@ export function SetGridHead({
   unit,
   holds,
   noRir,
+  run,
 }: {
   unit: 'lb' | 'kg'
   holds: boolean
   /** Tests are measurements, so there is no reps-in-reserve column. */
   noRir?: boolean
+  /** A run logs distance in the weight box and minutes in the reps box. */
+  run?: boolean
 }) {
   return (
     <div className={`setgrid setgrid-head${noRir ? ' setgrid-norir' : ''}`}>
       <div className="center">SET</div>
-      <div className="center">{unit.toUpperCase()}</div>
-      <div className="center">{holds ? 'SEC' : 'REPS'}</div>
+      <div className="center">{run ? 'MILES' : unit.toUpperCase()}</div>
+      <div className="center">{run ? 'MIN' : holds ? 'SEC' : 'REPS'}</div>
       {!noRir && <div className="center">RIR</div>}
       <div />
     </div>
@@ -242,6 +245,7 @@ export function SetRow({
   chip,
   warm,
   noRir,
+  run,
   onUpdateSet,
   onUpdateGood,
   onStepRir,
@@ -255,6 +259,7 @@ export function SetRow({
   chip: string
   warm?: boolean
   noRir?: boolean
+  run?: boolean
   onUpdateSet: ExerciseHandlers['onUpdateSet']
   onUpdateGood: ExerciseHandlers['onUpdateGood']
   onStepRir: ExerciseHandlers['onStepRir']
@@ -303,7 +308,7 @@ export function SetRow({
           type="number"
           inputMode="decimal"
           min="0"
-          aria-label={`Set ${n} weight in ${unit}`}
+          aria-label={run ? `Set ${n} distance in miles` : `Set ${n} weight in ${unit}`}
           value={st.weight || ''}
           placeholder={g.weight ? String(g.weight) : '—'}
           onChange={(e) => onUpdateSet(si, { weight: Math.max(0, parseFloat(e.target.value) || 0) })}
@@ -313,7 +318,7 @@ export function SetRow({
             type="number"
             inputMode="numeric"
             min="0"
-            aria-label={`Set ${n} ${hold ? 'seconds held' : 'reps'}`}
+            aria-label={`Set ${n} ${run ? 'minutes' : hold ? 'seconds held' : 'reps'}`}
             value={st.reps || ''}
             placeholder={g.reps ? String(g.reps) : '—'}
             onChange={(e) => onUpdateSet(si, { reps: Math.max(0, parseInt(e.target.value) || 0) })}
@@ -379,16 +384,18 @@ export function SessionExercise(props: Props) {
   const last = lastLoggedSets(sessions, ex.exerciseId)
   const holds = isHoldOnly(ex.sets)
   const isTest = !!props.meta?.tags?.includes('Test')
+  // A run logs miles and minutes; like a test, nothing is guessed or advised.
+  const isRun = !!props.meta?.tags?.includes('Run')
 
   function complete(si: number) {
-    onUpdateSet(si, completePatch(ex, si, last, isTest))
+    onUpdateSet(si, completePatch(ex, si, last, isTest || isRun))
     onRest(ex.sets[si].target?.restSec ?? ex.restSec ?? 120)
   }
 
   return (
     <div className={`card${isExerciseDone(ex) ? ' card-done' : ''}`}>
       <ExerciseHead {...props} />
-      <SetGridHead unit={unit} holds={holds} noRir={isTest} />
+      <SetGridHead unit={unit} holds={holds} noRir={isTest || isRun} run={isRun} />
 
       {sinkDone(ex.sets, (st) => st.done).map(({ item: st, index: si }) => {
         const warm = !!st.target?.warmup
@@ -403,7 +410,8 @@ export function SessionExercise(props: Props) {
             unit={unit}
             chip={warm ? 'W' : String(workNo)}
             warm={warm}
-            noRir={isTest}
+            noRir={isTest || isRun}
+            run={isRun}
             onUpdateSet={onUpdateSet}
             onUpdateGood={props.onUpdateGood}
             onStepRir={props.onStepRir}

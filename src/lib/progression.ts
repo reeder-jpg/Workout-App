@@ -105,7 +105,9 @@ function computeAdvice(
   // A test is a measurement, not training: "add load" or "chase more reps"
   // makes no sense on a hop distance or a balance time, and a retest is judged
   // against the earlier result, not progressed.
-  if (exercise.tags?.includes('Test')) {
+  // Runs are the same: logged minutes and miles, judged by the knee
+  // check-in, never "add load".
+  if (exercise.tags?.includes('Test') || exercise.tags?.includes('Run')) {
     return { verdict: 'unknown', headline: '', reason: '', tone: 'neutral' }
   }
 

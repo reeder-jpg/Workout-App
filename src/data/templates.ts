@@ -1181,6 +1181,81 @@ export const TEMPLATES: Plan[] = [
       ]),
     ],
   },
+  // ------------------------------------------------ Lower + Push/Pull + Run, Phase 2
+  // One leg day (Monday) carrying all the knee work, push and pull days that
+  // each open with a different kneehab hold, a run-prep block before the
+  // Wednesday long run, and a Saturday that is either an easy run or a
+  // shoulders-and-arms lift. Runs are logged in the app: miles and minutes.
+  {
+    id: 'tpl-lpp-run-p2',
+    revision: 1,
+    name: 'Knee-Resilient Lower + Push/Pull + Run — Phase 2',
+    description:
+      'Five days: Mon Lower · Tue Push · Wed Run prep + long run · Thu off · Fri (AM) Pull · Sat Easy run OR Upper C · Sun off. Pick one of the two Saturday days each week — if the morning knee check-in is yellow, lift instead of running.\n\nKNEEHAB: every lifting day opens with a different hold — Spanish squat (90°) Monday, leg-extension hold (60°) Tuesday, long-lever bridge hold (graft-side hamstring) Friday, TKE hold (0–30°) on Upper C.\n\nMONDAY carries all the leg work, Phase 2: slow heavy loading (3 s up, 3 s down where marked), depth before load, one change at a time. Add load only at the top of the rep range with 2 reps in reserve and pain ≤3/10. Surgical (right) side first on every per-leg lift.\n\nRUNS: log miles and minutes in the app. Wednesday’s long run is easy and conversational (treadmill at 1% incline in winter); add about 5 minutes every 1–2 weeks toward 60, only after a normal morning check-in with no swelling. If Monday left you sore, keep Wednesday short and easy. The run-prep block covers what running needs most: ankle range, the soleus, single-leg balance, hip stability and the side of the trunk.\n\nUPPER DAYS follow the weekly rep wave: base → heavier (presses never below 8 reps) → pump, repeating, with the last week of the block the deload. Runs and the leg day are never changed by the wave.\n\nTHE PAIN RULE: ≤3/10 during, back to baseline by the next morning. Swelling means back off.\n\nNot medical advice. Running volume is your surgeon’s call, not this program’s.',
+    daysPerWeek: 5,
+    repWaves: true,
+    createdAt: 0,
+    builtIn: true,
+    days: [
+      day('Mon — Lower', [
+        warmUp('backward-incline-walk', [8, 10]),
+        hold('spanish-squat', 2, [45, 45], { rest: 30, role: 'Kneehab primer @ 90° — not max effort' }),
+        mk('backward-sled-drag', [
+          s(3, 5, 5, 60, { label: 'Warm-up', warmup: true }),
+          s(3, 5, 2, 60, { label: 'Trip' }), s(3, 5, 2, 60, { label: 'Trip' }), s(3, 5, 1, 60, { label: 'Trip' }),
+        ], 'Backward drag — slow, balanced step to step'),
+        withWarmup(perLeg(iso('step-down', 3, [8, 10], { tempo: '3-1-1-0', rir: [3, 2], rest: 45, role: 'Ramp set on a low step first. Higher step, then a light dumbbell' })), [8, 10]),
+        ss('mon-1', withWarmup(comp('barbell-box-squat', 2, [6, 10], { tempo: '3-1-3-0', rir: [3, 2], rest: 30, role: '3 s up, 3 s down. Lower the box before adding load' }), [8, 10])),
+        ss('mon-1', perLeg(iso('single-leg-calf-raise', 3, [10, 15], { rir: [2, 0], rest: 90, role: 'Hold a dumbbell. Goal: surgical side 25+ bodyweight reps' }))),
+        ss('mon-2', perLeg(iso('leg-extension', 2, [8, 12], { tempo: '3-0-3-0', rir: [2, 1], rest: 30, role: 'Quad, per leg — 3 s up, 3 s down' }))),
+        ss('mon-2', iso('nordic-curl', 2, [4, 6], { rir: [2, 1], rest: 60, role: 'Eccentric hamstring' })),
+        perLeg(comp('single-leg-rdl', 2, [6, 10], { rir: [3, 2], rest: 60, role: 'Hinge, per leg — drive the back leg up' })),
+        iso('back-extension-45', 2, [12, 15], { rir: [3, 2], rest: 60, role: 'Lower back — round up through the spine, bodyweight first' }),
+      ]),
+      day('Tue — Push', [
+        ss('tue-k', perLeg(hold('iso-leg-extension', 2, [30, 30], { rest: 15, role: 'Kneehab @ 60°, per leg' }))),
+        ss('tue-k', iso('tibialis-raise', 2, [15, 25], { rir: [1, 0], rest: 45, role: 'Lower leg' })),
+        withWarmup(comp('smith-incline-press', 2, [8, 12], { rir: [2, 1], rest: 150, role: 'Upper chest' }), [8, 10]),
+        iso('pec-deck', 3, [10, 15], { tempo: STRETCH_TEMPO, rest: 90, role: 'Peg at 2, deep stretch, slow lowering' }),
+        withWarmup(comp('smith-seated-press', 2, [8, 12], { rir: [2, 1], rest: 150, role: 'End the set when one side starts to lag' }), [8, 10]),
+        iso('behind-body-cable-lateral', 3, [12, 20], { rest: 60, role: 'Side delts' }),
+        iso('overhead-triceps-ext', 3, [10, 15], { tempo: STRETCH_TEMPO, rest: 60, role: 'Triceps long head — cable at belly height, on the bench' }),
+        iso('triceps-pushdown', 3, [10, 15], { rest: 60, role: 'Seated on the incline bench, bar' }),
+        iso('machine-crunch', 2, [10, 15], { rest: 60, role: 'Abs — add reps or load past 50×12' }),
+      ]),
+      day('Wed — Run prep + long run', [
+        iso('ankle-knee-to-wall', 2, [10, 10], { rir: [4, 4], rest: 15, role: 'Per leg — heel stays down' }),
+        perLeg(hold('bent-knee-calf-hold', 2, [30, 45], { rest: 30, role: 'Soleus — moderate, not to failure' })),
+        perLeg(hold('single-leg-balance-bosu', 2, [30, 30], { rest: 15, role: 'Floor or pad — eyes closed as it gets easy' })),
+        iso('banded-lateral-walk', 2, [12, 20], { rir: [2, 1], rest: 30, role: 'Hip stability — knee over foot' }),
+        hold('side-plank', 2, [20, 40], { rest: 30, role: 'Each side — log one side, do both' }),
+        iso('leg-swings', 1, [10, 10], { rir: [4, 4], rest: 0, role: 'Each direction, per leg — right before the run' }),
+        mk('easy-run', [s(30, 60, 0, 0, { label: 'Min' })], 'Long run — easy pace, treadmill at 1% incline'),
+      ]),
+      day('Fri — Pull', [
+        perLeg(hold('single-leg-bridge-hold', 2, [20, 45], { rest: 30, role: 'Kneehab — graft-side hamstring, long length' })),
+        withWarmup(comp('chest-supported-row', 2, [6, 10], { rir: [2, 1], rest: 150, role: 'Smith row — bench at 4, wide grip, bar to the belly button' }), [8, 10]),
+        comp('neutral-pulldown', 2, [8, 12], { rir: [2, 1], rest: 120, role: 'Pull to the belly — lower lats' }),
+        ss('fri-lats', comp('single-arm-db-row', 2, [8, 12], { rir: [2, 1], rest: 30, role: 'Per arm — 45° bench, full stretch, row to the hip' })),
+        ss('fri-lats', iso('straight-arm-pulldown', 2, [12, 20], { tempo: STRETCH_TEMPO, rest: 60, role: 'Lats — arms straight, stand far enough out' })),
+        ss('fri-delts', iso('cable-lateral-raise', 3, [12, 20], { rest: 30, role: 'Single arm — side delts' })),
+        ss('fri-delts', iso('face-pull', 3, [12, 20], { rest: 60, role: 'Rear delts — low cable' })),
+        iso('bayesian-curl', 2, [10, 15], { tempo: STRETCH_TEMPO, rest: 60, role: 'Biceps long head' }),
+        iso('cable-curl', 2, [10, 15], { rest: 60, role: 'Back against the stand — skip first on a tight morning' }),
+      ]),
+      day('Sat — Easy run', [
+        mk('easy-run', [s(20, 30, 0, 0, { label: 'Min' })], 'Easy run — or do Upper C instead. A yellow check-in means lift'),
+      ]),
+      day('Sat — Upper C (shoulders & arms)', [
+        perLeg(hold('banded-tke-hold', 2, [30, 45], { rest: 30, role: 'Kneehab @ 0–30° — green band' })),
+        comp('machine-shoulder-press', 3, [8, 12], { rir: [2, 1], rest: 120, role: 'Bench at 9' }),
+        ss('sat-delts', iso('lateral-raise', 3, [12, 20], { rest: 30, role: 'Side delts' })),
+        ss('sat-delts', iso('reverse-pec-deck', 3, [12, 20], { rest: 60, role: 'Rear delts' })),
+        ss('sat-arms', iso('skullcrusher', 3, [8, 12], { tempo: STRETCH_TEMPO, rest: 30, role: 'Triceps long head' })),
+        ss('sat-arms', iso('hammer-curl', 3, [10, 15], { rest: 60, role: 'Brachialis' })),
+      ]),
+    ],
+  },
   // ------------------------------------------------ Pilates Sculpt (mat)
   // Four mat sessions of about 45 minutes, built like a Pilates class: the
   // Hundred to warm up, a core series, a main block, back extension and side
